@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EnergyX - Consumo de Energia</title>
+    <style>
+        /* Reset e Base */
+        :root {
+            --primary-color: #4CAF50;
+            --primary-dark: #388E3C;
+            --secondary-color: #FF5722;
+            --accent-color: #2196F3;
+            --background-light: #f8f9fa;
+            --text-dark: #2d3748;
+            --text-light: #4a5568;
+            --white: #ffffff;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1);
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+
+        /* Container Principal */
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+
+        /* Cabeçalho */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: var(--white);
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+        }
+
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+
+        .header-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+
+        /* Conteúdo Principal */
+        .content {
+            padding: 2.5rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+
+        .section {
+            margin-bottom: 2rem;
+        }
+
+
+        .section-title {
+            color: var(--primary-dark);
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            position: relative;
+            padding-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background-color: var(--primary-color);
+            border-radius: 3px;
+        }
+
+
+        /* Consumo Atual */
+        .current-consumption {
+            background: linear-gradient(135deg, #f5f7fa, #e4e8eb);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            text-align: center;
+            margin-bottom: 2rem;
+            grid-column: 1 / -1;
+        }
+
+
+        .current-consumption-value {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+            margin: 1rem 0;
+        }
+
+
+        .current-consumption-label {
+            font-size: 1.2rem;
+            color: var(--text-light);
+        }
+
+
+        /* Estatísticas */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+
+        .stat-card {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            border-left: 4px solid var(--accent-color);
+            transition: var(--transition);
+        }
+
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+
+        .stat-card-title {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+
+        .stat-card-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+
+        .stat-card-detail {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-top: 0.5rem;
+        }
+
+
+        /* Custo Estimado */
+        .cost-estimate {
+            background-color: rgba(76, 175, 80, 0.1);
+            border-left: 4px solid var(--primary-color);
+            padding: 1.5rem;
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+            margin: 1.5rem 0;
+        }
+
+
+        .cost-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+
+        .cost-item:last-child {
+            border-bottom: none;
+        }
+
+
+        .cost-label {
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+
+        .cost-value {
+            font-weight: 700;
+            color: var(--secondary-color);
+        }
+
+
+        /* Dicas */
+        .tips {
+            background-color: #f0fdf4;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            margin-top: 2rem;
+            grid-column: 1 / -1;
+        }
+
+
+        .tips-title {
+            color: var(--primary-dark);
+            font-size: 1.3rem;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+
+        .tips-list {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+
+        .tip-item {
+            padding: 1rem;
+            background-color: var(--white);
+            border-radius: 8px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            transition: var(--transition);
+        }
+
+
+        .tip-item:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+
+        .tip-icon {
+            color: var(--primary-color);
+            font-weight: bold;
+            flex-shrink: 0;
+            margin-top: 0.2rem;
+            font-size: 1.2rem;
+        }
+
+
+        .tip-text {
+            color: var(--text-light);
+        }
+
+
+        .tip-text strong {
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+
+
+        /* Informações Adicionais */
+        .additional-info {
+            background-color: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            margin-top: 2rem;
+            grid-column: 1 / -1;
+        }
+
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+
+        .info-card {
+            background-color: var(--white);
+            padding: 1.2rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow-sm);
+        }
+
+
+        .info-card-title {
+            font-size: 1rem;
+            color: var(--primary-dark);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+
+        .info-card-content {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+
+        /* Mensagens de Erro */
+        .error-message {
+            color: #e53e3e;
+            background-color: #fff5f5;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin: 1rem 0;
+            border-left: 4px solid #e53e3e;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            grid-column: 1 / -1;
+        }
+
+
+        /* Rodapé */
+        .footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .container {
+                width: 100%;
+                border-radius: 0;
+            }
+
+
+            .content {
+                padding: 1.5rem;
+            }
+
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+
+            .current-consumption-value {
+                font-size: 2.2rem;
+            }
+
+
+            .tips {
+                padding: 1.5rem;
+            }
+
+
+            .tips-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 1.5rem;
+            }
+
+
+            .content {
+                padding: 1.2rem;
+            }
+
+
+            .section-title {
+                font-size: 1.3rem;
+            }
+
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+
+        /* Animações */
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+
+            50% {
+                transform: scale(1.05);
+            }
+
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+
+
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-badge">
+                <span>⚡</span> Monitoramento em tempo real
+            </div>
+            <h1>EnergyX - Consumo de Energia</h1>
+            <p>Monitoramento inteligente do consumo energético</p>
+        </div>
+
+
+        <div class="content">
+            <div class="current-consumption">
+                <div class="current-consumption-label">Consumo Atual</div>
+                <div class="current-consumption-value" id="consumo">Carregando...</div>
+                <div class="current-consumption-label" id="power-calc">0W (220V × 0A)</div>
+            </div>
+
+
+            <div class="section">
+                <h2 class="section-title">📊 Estatísticas de Consumo</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-card-title">Por Hora</div>
+                        <div class="stat-card-value" id="hora">0.00</div>
+                        <div class="stat-card-detail">mA</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-title">Por Dia</div>
+                        <div class="stat-card-value" id="dia">0.00</div>
+                        <div class="stat-card-detail">kWh</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-title">Por Mês</div>
+                        <div class="stat-card-value" id="mes">0.00</div>
+                        <div class="stat-card-detail">kWh</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-title">Por Ano</div>
+                        <div class="stat-card-value" id="ano">0.00</div>
+                        <div class="stat-card-detail">kWh</div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="section">
+                <h2 class="section-title">💵 Custo Estimado</h2>
+                <div class="cost-estimate">
+                    <div class="cost-item">
+                        <span class="cost-label">Por Hora:</span>
+                        <span class="cost-value">R$ <span id="custo-hora">0,00</span></span>
+                    </div>
+                    <div class="cost-item">
+                        <span class="cost-label">Por Dia:</span>
+                        <span class="cost-value">R$ <span id="custo-dia">0,00</span></span>
+                    </div>
+                    <div class="cost-item">
+                        <span class="cost-label">Por Mês:</span>
+                        <span class="cost-value">R$ <span id="custo-mes">0,00</span></span>
+                    </div>
+                    <div class="cost-item">
+                        <span class="cost-label">Por Ano:</span>
+                        <span class="cost-value">R$ <span id="custo-ano">0,00</span></span>
+                    </div>
+                </div>
+                <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-light);">
+                    * Baseado na tarifa de R$ 0,70 por kWh
+                </p>
+            </div>
+
+            <div class="section" style="grid-column: 1 / -1;">
+                <h2 class="section-title">🧮 Calculadora de Consumo por Aparelho</h2>
+
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label for="appliance-input"
+                        style="font-weight: 500; display: block; margin-bottom: 0.5rem;">Digite o nome do
+                        aparelho:</label>
+                    <input type="text" id="appliance-input" list="appliances-list"
+                        placeholder="Ex: Geladeira, Chuveiro Elétrico..."
+                        style="width: 100%; padding: 0.8rem; border-radius: 8px; border: 1px solid #ddd; font-size: 1rem;">
+                    <datalist id="appliances-list">
+                        </datalist>
+                </div>
+
+                <div class="controls-grid"
+                    style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <div class="form-group">
+                        <label for="hours-slider">Horas de uso por dia: <span id="hours-value"
+                                style="font-weight: bold; color: var(--primary-color);">8</span>h</label>
+                        <input type="range" id="hours-slider" min="1" max="24" value="8" style="width: 100%;">
+                    </div>
+                    <div class="form-group">
+                        <label for="days-slider">Dias de uso por mês: <span id="days-value"
+                                style="font-weight: bold; color: var(--primary-color);">30</span>d</label>
+                        <input type="range" id="days-slider" min="1" max="30" value="30" style="width: 100%;">
+                    </div>
+                </div>
+
+                <div id="calculator-results" style="display: none;">
+                    <div class="cost-estimate">
+                        <div class="cost-item">
+                            <span class="cost-label">Consumo Mensal Estimado:</span>
+                            <span class="cost-value"><span id="result-kwh">0.00</span> kWh</span>
+                        </div>
+                        <div class="cost-item">
+                            <span class="cost-label">Custo Mensal Estimado:</span>
+                            <span class="cost-value">R$ <span id="result-cost">0,00</span></span>
+                        </div>
+                        <div class="cost-item">
+                            <span class="cost-label" style="font-size: 0.9rem; color: var(--text-light);">* Custo Anual
+                                Estimado:</span>
+                            <span class="cost-value" style="font-size: 0.9rem;">R$ <span
+                                    id="result-cost-annual">0,00</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="calculator-prompt" style="text-align: center; color: var(--text-light); margin-top: 1rem;">
+                    <p>Selecione um aparelho da lista para começar.</p>
+                </div>
+
+            </div>
+            <div class="tips">
+                <h3 class="tips-title">💡 Dicas para Reduzir o Consumo</h3>
+                <ul class="tips-list">
+                    <li class="tip-item">
+                        <span class="tip-icon">🔌</span>
+                        <div class="tip-text">
+                            <strong>Desligue aparelhos eletrônicos:</strong> Evite deixar dispositivos em stand-by, como
+                            TVs, computadores e outros aparelhos.
+                        </div>
+                    </li>
+                    <li class="tip-item">
+                        <span class="tip-icon">💡</span>
+                        <div class="tip-text">
+                            <strong>Use lâmpadas LED:</strong> Elas consomem muito menos energia e têm uma vida útil
+                            mais longa.
+                        </div>
+                    </li>
+                    <li class="tip-item">
+                        <span class="tip-icon">🏷️</span>
+                        <div class="tip-text">
+                            <strong>Escolha eletrodomésticos eficientes:</strong> Verifique a classificação de consumo
+                            dos aparelhos (como o selo Procel) e escolha os mais eficientes.
+                        </div>
+                    </li>
+                    <li class="tip-item">
+                        <span class="tip-icon">❄️</span>
+                        <div class="tip-text">
+                            <strong>Evite o uso excessivo de aquecedores e ar-condicionado:</strong> Utilize
+                            ventiladores ou aquecedores solares para reduzir a necessidade de energia elétrica.
+                        </div>
+                    </li>
+                    <li class="tip-item">
+                        <span class="tip-icon">🌡️</span>
+                        <div class="tip-text">
+                            <strong>Ajuste o termostato:</strong> Mantenha o termostato na temperatura ideal (cerca de
+                            23°C no verão e 20°C no inverno).
+                        </div>
+                    </li>
+                    <li class="tip-item">
+                        <span class="tip-icon">☀️</span>
+                        <div class="tip-text">
+                            <strong>Aproveite a luz natural:</strong> Mantenha cortinas abertas durante o dia para
+                            reduzir o uso de iluminação artificial.
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+
+            <div class="additional-info">
+                <h3 class="section-title">📌 Informações Técnicas</h3>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <div class="info-card-title">Tarifa de Energia</div>
+                        <div class="info-card-content">
+                            R$ 0,70 por kWh (média nacional)<br>
+                            <small>Atualizado em: 2023</small>
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-card-title">Tensão da Rede</div>
+                        <div class="info-card-content">
+                            220 Volts (ajuste conforme sua região)
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-card-title">Frequência de Atualização</div>
+                        <div class="info-card-content">
+                            Dados atualizados a cada 10 segundos
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-card-title">Equivalências</div>
+                        <div class="info-card-content">
+                            1 kWh = 1000W por 1 hora<br>
+                            1 mA = 0,001 Amperes
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="footer">
+            EnergyX © 2023 - Monitoramento de Consumo Energético | Atualizado: <span id="last-update">--/--/----
+                --:--:--</span>
+        </div>
+    </div>
+
+
+    <script>
+        // Configurações do Blynk e tarifa de energia
+        const token = "JqRWGZWl4t0kWaLMdYYyNSmJQZtmmwEF"; // seu token Blynk
+        const pin = "V0"; // pino virtual
+        const tarifaPorKWh = 0.7; // Valor da tarifa de energia por kWh (R$)
+        const tensao = 220; // Tensão da rede elétrica em Volts (ajuste conforme sua região, 110V ou 220V)
+
+
+        // Função para formatar data
+        function formatDate(date) {
+            const day = date.getDate().toString().padStart(2, '0');
+            const month = (date.getMonth() + 1).toString().padStart(2, '0');
+            const year = date.getFullYear();
+            const hours = date.getHours().toString().padStart(2, '0');
+            const minutes = date.getMinutes().toString().padStart(2, '0');
+            const seconds = date.getSeconds().toString().padStart(2, '0');
+
+
+            return `${day}/${month}/${year} ${hours}:${minutes}:${seconds}`;
+        }
+
+
+        // Função para atualizar o consumo de energia
+        async function atualizarConsumo() {
+            try {
+                const resposta = await fetch(`https://blynk.cloud/external/api/get?token=${token}&pin=${pin}`);
+                const valor = await resposta.text();
+                const correnteEmMA = parseFloat(valor); // Corrente em mA
+                const now = new Date();
+
+
+                // Atualiza data/hora
+                document.getElementById('last-update').textContent = formatDate(now);
+
+
+                // Convertendo mA para A (amperes)
+                const correnteEmA = correnteEmMA / 1000;
+
+
+                // Calculando a potência em watts: P = V x I
+                const potenciaEmW = tensao * correnteEmA; // em watts
+                const potenciaEmKW = potenciaEmW / 1000; // em kW
+
+
+                // Calculando o consumo de energia em kWh (potência x tempo)
+                const consumoHora = potenciaEmKW * 1; // Consumo por hora
+                const consumoDia = consumoHora * 24; // Consumo por dia
+                const consumoMes = consumoHora * 24 * 30; // Aproximadamente 30 dias no mês
+                const consumoAno = consumoHora * 24 * 365; // Aproximadamente 365 dias no ano
+
+
+                // Calculando o custo
+                const custoHora = consumoHora * tarifaPorKWh;
+                const custoDia = consumoDia * tarifaPorKWh;
+                const custoMes = consumoMes * tarifaPorKWh;
+                const custoAno = consumoAno * tarifaPorKWh;
+
+
+                // Exibindo os resultados calculados
+                document.getElementById("consumo").textContent = `${correnteEmMA.toFixed(2)} mA`;
+                document.getElementById("power-calc").textContent =
+                    `${potenciaEmW.toFixed(2)}W (${tensao}V × ${correnteEmA.toFixed(4)}A)`;
+                document.getElementById("hora").textContent = correnteEmMA.toFixed(2);
+                document.getElementById("dia").textContent = consumoDia.toFixed(2);
+                document.getElementById("mes").textContent = consumoMes.toFixed(2);
+                document.getElementById("ano").textContent = consumoAno.toFixed(2);
+
+
+                document.getElementById("custo-hora").textContent = custoHora.toFixed(2);
+                document.getElementById("custo-dia").textContent = custoDia.toFixed(2);
+                document.getElementById("custo-mes").textContent = custoMes.toFixed(2);
+                document.getElementById("custo-ano").textContent = custoAno.toFixed(2);
+
+
+                // Adiciona efeito de pulso quando há mudança
+                document.getElementById("consumo").classList.add("pulse");
+                setTimeout(() => {
+                    document.getElementById("consumo").classList.remove("pulse");
+                }, 1000);
+            } catch (erro) {
+                document.getElementById("consumo").textContent = "Erro ao carregar";
+                console.error("Erro:", erro);
+            }
+        }
+
+
+        // Atualiza ao carregar a página
+        atualizarConsumo();
+
+
+        // Atualiza a cada 10 segundos
+        setInterval(atualizarConsumo, 10000);
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // "Banco de dados" de aparelhos com consumo médio em Watts (W)
+            const appliances = {
+                // Alta potência
+                "chuveiro elétrico (posição inverno)": 5500,
+                "secador de cabelo (máximo)": 2000,
+                "ferro de passar roupa (automático)": 1200,
+                "forno elétrico (médio)": 1500,
+                "air fryer (fritadeira sem óleo)": 1500,
+                "ar condicionado (10.000 btu)": 1100,
+                "micro-ondas (grande)": 1400,
+                "lava-louças (com aquecimento)": 1500,
+                "aspirador de pó (potente)": 1600,
+                
+                // Média potência
+                "máquina de lavar roupa (com aquecimento)": 1000,
+                "cafeteira elétrica": 800,
+                "sanduicheira / grill": 750,
+                "liquidificador": 500,
+                "computador desktop (cpu + monitor lcd)": 250,
+                "console de videogame (ps5/xbox series x)": 220,
+                "televisão led 55 polegadas": 120,
+
+                // Baixa potência
+                "geladeira 2 portas (frost-free)": 75, // Média de consumo, pois liga/desliga
+                "televisão led 42 polegadas": 60,
+                "freezer vertical (pequeno)": 55, // Média de consumo, pois liga/desliga
+                "geladeira 1 porta": 45, // Média de consumo, pois liga/desliga
+                "ventilador de teto": 90,
+                "notebook (carregando e em uso)": 65,
+                "lâmpada led (equivalente 60w)": 9,
+                "roteador wi-fi": 10,
+                "carregador de celular": 5
+            };
+
+            // Elementos do HTML
+            const applianceInput = document.getElementById('appliance-input');
+            const datalist = document.getElementById('appliances-list');
+            const hoursSlider = document.getElementById('hours-slider');
+            const daysSlider = document.getElementById('days-slider');
+            const hoursValue = document.getElementById('hours-value');
+            const daysValue = document.getElementById('days-value');
+            const resultsDiv = document.getElementById('calculator-results');
+            const promptDiv = document.getElementById('calculator-prompt');
+
+            const resultKwh = document.getElementById('result-kwh');
+            const resultCost = document.getElementById('result-cost');
+            const resultCostAnnual = document.getElementById('result-cost-annual');
+
+            // Preenche a lista de sugestões
+            Object.keys(appliances).sort().forEach(name => { // .sort() para ordenar alfabeticamente
+                const option = document.createElement('option');
+                option.value = name.charAt(0).toUpperCase() + name.slice(1); // Deixa a primeira letra maiúscula
+                datalist.appendChild(option);
+            });
+
+            // Função principal para calcular
+            function calculateApplianceCost() {
+                const applianceName = applianceInput.value.toLowerCase();
+                const powerInWatts = appliances[applianceName];
+
+                // Atualiza os valores dos sliders na tela
+                hoursValue.textContent = hoursSlider.value;
+                daysValue.textContent = daysSlider.value;
+
+                if (powerInWatts) {
+                    // Se o aparelho foi encontrado no nosso "banco de dados"
+                    resultsDiv.style.display = 'block';
+                    promptDiv.style.display = 'none';
+
+                    const hoursPerDay = parseFloat(hoursSlider.value);
+                    const daysPerMonth = parseFloat(daysSlider.value);
+
+                    // Converte Watts para kilowatts
+                    const powerInKw = powerInWatts / 1000;
+
+                    // Calcula o consumo em kWh por mês
+                    const monthlyKwh = powerInKw * hoursPerDay * daysPerMonth;
+
+                    // Calcula o custo (usa a mesma variável de tarifa do script anterior)
+                    const monthlyCost = monthlyKwh * tarifaPorKWh;
+                    const annualCost = monthlyCost * 12;
+
+                    // Exibe os resultados formatados
+                    resultKwh.textContent = monthlyKwh.toFixed(2);
+                    resultCost.textContent = monthlyCost.toFixed(2).replace('.', ',');
+                    resultCostAnnual.textContent = annualCost.toFixed(2).replace('.', ',');
+
+                } else {
+                    // Se o aparelho não foi encontrado, esconde os resultados
+                    resultsDiv.style.display = 'none';
+                    promptDiv.style.display = 'block';
+                }
+            }
+
+            // Adiciona os "escutadores" de eventos. A função será chamada sempre que o usuário interagir.
+            applianceInput.addEventListener('input', calculateApplianceCost);
+            hoursSlider.addEventListener('input', calculateApplianceCost);
+            daysSlider.addEventListener('input', calculateApplianceCost);
+        });
+    </script>
+</body>
+
+</html>
